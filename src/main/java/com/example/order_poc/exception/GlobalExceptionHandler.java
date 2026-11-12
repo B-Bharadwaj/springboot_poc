@@ -93,6 +93,15 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), request, null);
     }
 
+    // 400: reset token missing, expired or already used.
+    @ExceptionHandler(InvalidResetTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidResetToken(InvalidResetTokenException ex,
+                                                                 HttpServletRequest request) {
+        // No exception argument, so no stack trace.
+        log.debug("Invalid reset token on {}", request.getRequestURI());
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request, null);
+    }
+
     // 409: foreign key blocks the delete; hide database text.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex,

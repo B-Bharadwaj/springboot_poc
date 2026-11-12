@@ -4,6 +4,8 @@ import ActivityPanel from './components/ActivityPanel.jsx';
 import PublicLayout from './components/PublicLayout.jsx';
 import Overview from './pages/Overview.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import ProductsPage from './pages/ProductsPage.jsx';
 import OrderPage from './pages/OrderPage.jsx';
 import OrdersPage from './pages/OrdersPage.jsx';
@@ -15,6 +17,8 @@ export default function App() {
     <div className="app">
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route element={<PublicLayout />}>
           <Route path="/overview" element={<Overview />} />
         </Route>

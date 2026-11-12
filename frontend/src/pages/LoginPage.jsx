@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api, bannerMessage, fieldErrorMap, hasFieldErrors } from '../api.js';
 import { clearFlash, getSession, peekFlash, setToken } from '../auth.js';
 import EndpointList from '../components/EndpointList.jsx';
@@ -8,10 +8,14 @@ import FieldError from '../components/FieldError.jsx';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [tab, setTab] = useState('login');
   const [banner, setBanner] = useState(() => {
     const flash = peekFlash();
-    return flash ? { type: 'error', text: flash } : null;
+    if (flash) return { type: 'error', text: flash };
+    // Green message passed by the reset password page.
+    const success = location.state && location.state.success;
+    return success ? { type: 'success', text: success } : null;
   });
   const [login, setLogin] = useState({ email: '', password: '' });
   const [register, setRegister] = useState({ name: '', email: '', password: '' });
@@ -21,7 +25,10 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   // Removed after the first render so a reload does not show it again.
-  useEffect(() => clearFlash(), []);
+  useEffect(() => {
+    clearFlash();
+    if (location.state) navigate(location.pathname, { replace: true, state: null });
+  }, []);
 
   if (getSession()) return <Navigate to="/products" replace />;
 
@@ -99,6 +106,9 @@ export default function LoginPage() {
             <span className="btn-endpoint">POST /api/auth/login</span>
           </button>
           <FieldError message={loginMessage} />
+          <p className="form-link">
+            <Link to="/forgot-password">Forgot password?</Link>
+          </p>
         </form>
       ) : (
         <form className="card" onSubmit={submitRegister} noValidate>

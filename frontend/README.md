@@ -37,6 +37,11 @@ Each page shows a grey "Endpoints used" strip under its title, and each button t
 | Login | Register a new user | `POST /api/auth/register` | 201 |
 | Login | Register with invalid fields | `POST /api/auth/register` | 400 (errors under inputs) |
 | Login | Register an email already used | `POST /api/auth/register` | 409 |
+| Forgot password | Send reset link, known or unknown email | `POST /api/auth/forgot-password` | 200, same message either way |
+| Forgot password | Send with the email `abc` | `POST /api/auth/forgot-password` | 400 (error under the input) |
+| Reset password | Update from the emailed link | `POST /api/auth/reset-password` | 200, then Login with a green banner |
+| Reset password | Password shorter than 8 | `POST /api/auth/reset-password` | 400 (error under the input) |
+| Reset password | Reused, expired or made-up link | `POST /api/auth/reset-password` | 400 "Invalid or expired reset token" |
 | Products | Open the page | `GET /api/products` | 200 |
 | Products | Search by name | `GET /api/products/search?name=X` | 200 |
 | Products | Cheaper than | `GET /api/products/cheap?maxPrice=N` | 200 |
@@ -70,3 +75,6 @@ You need one USER account (register in the app) and one ADMIN account (an existi
 10. **Log out, then log in as the ADMIN:** Add, Edit and Delete appear. Add a product with an empty name and price 0 to see the field errors, then save a valid one. Edit it, then delete it (a confirm dialog appears first).
 11. **Demo tools as ADMIN:** run slow and fast and compare the times (slow = lazy loading, fast = join fetch). "Delete product 999999" now gives 404.
 12. **Session expiry:** in DevTools (Application → Session Storage), change the `token` value to any other text, or wait 60 minutes for it to expire. Then click any link. You land on /login with "Session expired, please log in again".
+13. **Forgot password:** this needs the mail login in `application-local.yml` and a USER whose email is a real inbox you can read. Log out, click "Forgot password?" under the login form and send a reset link for that email. Then try an email with no account: the message is the same, so nobody can tell which emails exist.
+14. **Reset password:** open the "Reset your password" email and click the link. Enter a 5-character password to see the 400 error under the input, and two different passwords to see "Passwords do not match" (checked in the browser, no call made). Then set a valid password. You land on Login with "Password updated. Please log in.", and only the new password works.
+15. **Single use:** click the same link again and submit. The red banner says "Invalid or expired reset token". Links also expire after 15 minutes, and asking for a new link disables the older ones.

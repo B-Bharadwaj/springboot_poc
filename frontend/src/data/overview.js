@@ -254,6 +254,11 @@ export const sections = [
         what: 'Same message for wrong email or wrong password, a dummy-hash check so both take similar time, password max 72, unique lower-cased email, secrets kept out of Git.',
         where: [{ label: 'AuthService', note: 'AuthService' }],
       },
+      {
+        feature: 'Password reset by email (SMTP)',
+        what: 'Forgot password always answers the same 200 and emails a one-time link through JavaMailSender; the token is stored only as a SHA-256 hash, expires after 15 minutes, and older links stop working.',
+        where: [{ label: 'Forgot password', to: '/forgot-password' }],
+      },
     ],
   },
   {

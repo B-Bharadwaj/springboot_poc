@@ -2,10 +2,14 @@ package com.example.order_poc.controller;
 
 import com.example.order_poc.dto.AuthResponse;
 import com.example.order_poc.dto.ErrorResponse;
+import com.example.order_poc.dto.ForgotPasswordRequest;
 import com.example.order_poc.dto.LoginRequest;
+import com.example.order_poc.dto.MessageResponse;
 import com.example.order_poc.dto.RegisterRequest;
+import com.example.order_poc.dto.ResetPasswordRequest;
 import com.example.order_poc.dto.UserResponse;
 import com.example.order_poc.service.AuthService;
+import com.example.order_poc.service.PasswordResetService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -26,10 +30,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
 
-    // Spring passes in the AuthService (constructor injection).
-    public AuthController(AuthService authService) {
+    // Spring passes in both services (constructor injection).
+    public AuthController(AuthService authService, PasswordResetService passwordResetService) {
         this.authService = authService;
+        this.passwordResetService = passwordResetService;
     }
 
     // 201 with the new user; 400 invalid, 409 email taken.
@@ -56,5 +62,29 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    // Always the same 200, so unknown emails stay hidden.
+    @Operation(summary = "Request a password reset email")
+    @ApiResponse(responseCode = "200", description = "Request accepted",
+            content = @Content(schema = @Schema(implementation = MessageResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Validation failed or malformed JSON",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @PostMapping("/forgot-password")
+    public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.requestReset(request.getEmail());
+        return ResponseEntity.ok(new MessageResponse("If that email exists, a reset link was sent."));
+    }
+
+    // 200 on success; 400 invalid input or bad token.
+    @Operation(summary = "Set a new password with a reset token")
+    @ApiResponse(responseCode = "200", description = "Password updated",
+            content = @Content(schema = @Schema(implementation = MessageResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Validation failed, or invalid or expired reset token",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @PostMapping("/reset-password")
+    public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.resetPassword(request.getToken(), request.getNewPassword());
+        return ResponseEntity.ok(new MessageResponse("Password updated."));
     }
 }

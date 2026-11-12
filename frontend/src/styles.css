@@ -205,6 +205,12 @@ textarea {
   color: #276749;
 }
 
+/* Small link under a form, e.g. "Forgot password?". */
+.form-link {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+}
+
 .banner-close {
   background: transparent;
   border: none;
