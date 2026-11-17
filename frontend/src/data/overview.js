@@ -1,10 +1,10 @@
-// Content for the Overview page, checked against the backend source.
+// Content for the public Overview page, re-checked against the backend source.
 const SWAGGER = { label: 'Swagger UI', href: 'http://localhost:8081/swagger-ui.html' };
 
 export const counts = [
-  { label: 'Endpoints', value: 14 },
-  { label: 'Entities', value: 4 },
-  { label: 'Flyway migrations', value: 4 },
+  { label: 'Endpoints', value: 16 },
+  { label: 'Entities', value: 5 },
+  { label: 'Flyway migrations', value: 6 },
   { label: 'Roles', value: 2 },
   { label: 'Profiles', value: 3 },
 ];
@@ -30,7 +30,7 @@ export const sections = [
     items: [
       {
         feature: 'Java 21, Spring Boot 4, Maven',
-        what: 'Spring Boot 4.1.1 parent; starters for web MVC, data JPA, validation, security, actuator and Flyway; the web starter brings embedded Tomcat.',
+        what: 'Spring Boot 4.1.1 parent; starters for web MVC, data JPA, validation, security, mail, actuator and Flyway, plus jjwt and springdoc; the web starter brings embedded Tomcat.',
         where: [{ label: 'pom.xml', note: 'pom.xml' }],
       },
       {
@@ -53,31 +53,31 @@ export const sections = [
   {
     id: 'rest-api',
     title: 'REST API',
-    summary: '14 endpoints in 4 controllers: auth, products, orders and /hello.',
+    summary: '16 endpoints in 4 controllers: auth (4), products (7), orders (4) and /hello (1).',
     items: [
       {
         feature: 'Products CRUD',
-        what: 'GET list, GET by id, search by name, cheaper-than filter, POST, PUT, DELETE.',
-        where: [{ label: 'Products', to: '/products' }, SWAGGER],
+        what: 'Public GET list, GET by id, search (name contains, any case) and up-to-price filter (inclusive); POST, PUT and DELETE are ADMIN only.',
+        where: [{ label: 'Shop', to: '/shop', public: true }, { label: 'Products', to: '/products' }, SWAGGER],
       },
       {
         feature: 'Orders',
-        what: 'Place order, paginated list, slow and fast demo endpoints.',
+        what: 'Place order (USER only; an ADMIN gets 403), paginated list, slow and fast demo endpoints.',
         where: [
-          { label: 'Place order', to: '/order' },
+          { label: 'Place order', to: '/order', userOnly: true },
           { label: 'Orders', to: '/orders' },
-          { label: 'Demo tools', to: '/demo' },
+          { label: 'Demo tools', to: '/demo', adminOnly: true },
         ],
       },
       {
         feature: 'Auth',
-        what: 'Register and login.',
-        where: [{ label: 'Login', to: '/login' }],
+        what: 'Register, login, forgot password and reset password.',
+        where: [{ label: 'Login', to: '/login' }, { label: 'Forgot password', to: '/forgot-password' }],
       },
       {
         feature: 'HTTP status codes',
         what: '200, 201, 204, 400, 401, 403, 404, 409, 500; every endpoint except /hello returns a ResponseEntity.',
-        where: [{ label: 'Demo tools (Error demos)', to: '/demo' }],
+        where: [{ label: 'Demo tools (Error demos)', to: '/demo', adminOnly: true }],
       },
       {
         feature: 'Request binding',
@@ -98,7 +98,7 @@ export const sections = [
     items: [
       {
         feature: 'Entities',
-        what: 'User, Product, Order, OrderItem mapped to the users, products, orders and order_items tables.',
+        what: 'User, Product, Order, OrderItem and PasswordResetToken, mapped to the users, products, orders, order_items and password_reset_tokens tables.',
         where: [{ label: 'model package', note: 'model package' }],
       },
       {
@@ -108,18 +108,18 @@ export const sections = [
       },
       {
         feature: 'Derived queries',
-        what: 'findByName, findByPriceLessThan, findByEmail, existsByEmail, findByUserEmail.',
+        what: 'findByNameContainingIgnoreCase (name contains, any case), findByPriceLessThanEqual (price up to, inclusive), findByEmail, existsByEmail, findByUserEmail, existsByStatusIn.',
         where: [{ label: 'Products', to: '/products' }],
       },
       {
         feature: 'Custom query',
-        what: '@Query with a JPQL join fetch (findAllWithItems).',
-        where: [{ label: 'Demo tools (Slow vs fast)', to: '/demo' }],
+        what: '@Query with a JPQL join fetch (findAllWithItems), plus @Modifying bulk updates for order statuses and the per-user order counter.',
+        where: [{ label: 'Demo tools (Slow vs fast)', to: '/demo', adminOnly: true }],
       },
       {
         feature: 'N+1 problem',
-        what: 'With the 5 seeded orders, /slow runs 4 queries with batch fetching (12 without) and /fast runs 1 with join fetch; more orders mean more /slow queries.',
-        where: [{ label: 'Demo tools', to: '/demo' }],
+        what: '/slow loads the orders first and then their users and items through extra queries (batch fetching groups them, but more orders still mean more queries); /fast runs 1 query with join fetch.',
+        where: [{ label: 'Demo tools', to: '/demo', adminOnly: true }],
       },
       {
         feature: '@EntityGraph and batch fetching',
@@ -141,12 +141,12 @@ export const sections = [
       {
         feature: 'Place order',
         what: '@Transactional: stock check, stock reduction, order and items saved together.',
-        where: [{ label: 'Place order', to: '/order' }],
+        where: [{ label: 'Place order', to: '/order', userOnly: true }],
       },
       {
         feature: 'Rollback',
         what: 'Any runtime exception (such as the 409 or 404) undoes all changes, so nothing is half-saved.',
-        where: [{ label: 'Place order (try an order that is too large)', to: '/order' }],
+        where: [{ label: 'Place order (try an order that is too large)', to: '/order', userOnly: true }],
       },
       {
         feature: 'Price snapshot',
@@ -172,12 +172,17 @@ export const sections = [
       },
       {
         feature: 'Flyway migrations',
-        what: '4 numbered SQL files: create tables, add the description column, add auth columns with a unique email index, lower-case emails.',
+        what: '6 numbered SQL files: create tables, add the description column, add auth columns with a unique email index, lower-case emails, create the password reset tokens table, add per-user order numbers.',
         where: [{ label: 'db/migration', note: 'db/migration' }],
       },
       {
+        feature: 'Per-user order numbers',
+        what: 'users.order_counter is raised by an atomic UPDATE inside the placeOrder transaction (the row lock makes orders of one user queue up); the new value becomes orders.order_number, unique together with user_id. Every user starts at #1; the database id is unchanged.',
+        where: [{ label: 'Orders', to: '/orders' }],
+      },
+      {
         feature: 'Data seeder',
-        what: 'CommandLineRunner loads 3 products, 3 users and 5 orders once; skipped when products already exist. Seeded users have no password, so they cannot log in.',
+        what: 'A CommandLineRunner inserts the 5 sample BlueArmor products when the products table is empty. It seeds only products: no users and no orders; users register in the app and place their own orders.',
         where: [{ label: 'DataSeeder', note: 'DataSeeder' }],
       },
     ],
@@ -195,12 +200,12 @@ export const sections = [
       {
         feature: 'Global exception handler',
         what: 'One @RestControllerAdvice returns every error as the same JSON: timestamp, status, error, message, path, fieldErrors (only when set).',
-        where: [{ label: 'Demo tools (Error demos)', to: '/demo' }],
+        where: [{ label: 'Demo tools (Error demos)', to: '/demo', adminOnly: true }],
       },
       {
         feature: 'Handled cases',
-        what: 'Validation 400, malformed JSON 400, bad URL type 400, invalid sort 400, wrong login 401, access denied 403, not found 404, stock conflict 409, email taken 409, referenced record 409, unexpected 500.',
-        where: [{ label: 'Demo tools', to: '/demo' }],
+        what: 'Validation 400, malformed JSON 400, bad URL type 400, invalid sort 400, wrong login 401, access denied 403, not found 404, stock conflict 409 , email taken 409, referenced record 409, unexpected 500.',
+        where: [{ label: 'Demo tools', to: '/demo', adminOnly: true }],
       },
       {
         feature: 'Safe failures',
@@ -231,18 +236,23 @@ export const sections = [
       },
       {
         feature: 'Security filter chain',
-        what: 'JwtAuthenticationFilter reads the Bearer token on every request; SecurityConfig sets public and protected paths.',
-        where: [{ label: 'Demo tools (call with no token)', to: '/demo' }],
+        what: 'JwtAuthenticationFilter reads the Bearer token on every request; SecurityConfig sets public paths (auth, docs, health and GET on products) and protects the rest. A missing or bad token on a product GET just gives the guest view.',
+        where: [{ label: 'Demo tools (call with no token)', to: '/demo', adminOnly: true }],
       },
       {
         feature: '401 and 403',
         what: 'An entry point returns 401 in the standard JSON; @PreAuthorize denials become 403 in the exception handler, and an access-denied handler covers the filter chain.',
-        where: [{ label: 'Demo tools', to: '/demo' }],
+        where: [{ label: 'Demo tools', to: '/demo', adminOnly: true }],
       },
       {
         feature: 'Roles and method security',
-        what: 'ADMIN or USER; @EnableMethodSecurity and @PreAuthorize on product create, update, delete and the slow and fast endpoints.',
+        what: 'ADMIN or USER; @EnableMethodSecurity with @PreAuthorize: product create, update and delete and the slow and fast demo endpoints are ADMIN only (the Demo tools screen too), and placing an order is USER only, so an ADMIN gets 403: users place orders, admins manage them.',
         where: [{ label: 'Products (admin buttons)', to: '/products' }],
+      },
+      {
+        feature: 'Stock visibility',
+        what: 'The controller turns the login into a Viewer (GUEST, USER or ADMIN) and the mapper fills ProductResponse for it: guests get IN_STOCK or OUT_OF_STOCK only, users also LOW_STOCK with stockLeft, admins the exact quantity. Low means fewer than app.stock.low-threshold (5) units; absent fields are left out of the JSON.',
+        where: [{ label: 'Shop', to: '/shop', public: true }, { label: 'Products', to: '/products' }],
       },
       {
         feature: 'Ownership',
@@ -273,13 +283,18 @@ export const sections = [
       },
       {
         feature: 'Typed configuration',
-        what: '@ConfigurationProperties record for app.greeting and app.jwt (secret, expiration), found by @ConfigurationPropertiesScan.',
+        what: '@ConfigurationProperties record for app.greeting, app.jwt (secret, expiration), app.reset (link lifetime, frontend URL), app.stock (low-stock threshold) and app.orders (status ages, check interval, checked at startup), found by @ConfigurationPropertiesScan.',
         where: [{ label: 'AppProperties', note: 'AppProperties' }],
       },
       {
         feature: 'Logging',
         what: 'SLF4J levels per profile; in dev, SQL is printed and a [REQ] and [RES] line wraps every request.',
         where: [{ label: 'backend terminal', note: 'backend terminal' }],
+      },
+      {
+        feature: 'Automatic order status updates',
+        what: 'A TaskScheduler timer starts after a placed order commits (or at startup if orders are still in progress), runs every check interval (dev 15 s, prod 60 s) and moves orders by age, PLACED to SHIPPED to DELIVERED, with two bulk JPQL updates (dev 1 and 2 minutes, prod 10 and 20). It cancels itself when no order is PLACED or SHIPPED, so nothing runs while idle.',
+        where: [{ label: 'Orders', to: '/orders' }, { label: 'backend terminal', note: 'backend terminal' }],
       },
       {
         feature: 'open-in-view disabled',
@@ -332,7 +347,7 @@ export const sections = [
       },
       {
         feature: 'Request journey',
-        what: 'See the strip at the top of the page.',
+        what: 'See the Request journey strip above the sections.',
         where: [{ label: 'this page', note: 'this page' }],
       },
     ],
@@ -343,8 +358,28 @@ export const sections = [
     summary: 'Future work, listed honestly.',
     items: [
       {
-        feature: 'Automated tests, refresh tokens, caching, async processing, Docker',
-        what: 'Planned next steps; only the default contextLoads smoke test exists today.',
+        feature: 'Docker',
+        what: 'No Dockerfile or compose file yet; the app and PostgreSQL run directly on the machine.',
+        where: [{ label: 'roadmap', note: 'roadmap' }],
+      },
+      {
+        feature: 'Refresh tokens',
+        what: 'A login token simply expires after 60 minutes and the user signs in again.',
+        where: [{ label: 'roadmap', note: 'roadmap' }],
+      },
+      {
+        feature: 'Caching',
+        what: 'Every read goes to the database; no cache layer.',
+        where: [{ label: 'roadmap', note: 'roadmap' }],
+      },
+      {
+        feature: 'Async events and a message broker',
+        what: 'Placing an order, sending a reset email and status updates run synchronously in-process; no @Async, no application events of our own (only the startup ApplicationReadyEvent is listened to), no queues or broker.',
+        where: [{ label: 'roadmap', note: 'roadmap' }],
+      },
+      {
+        feature: 'Tests written by hand',
+        what: 'The project has automated tests in src/test (7 test classes), but writing tests by hand is still to do as a learning step.',
         where: [{ label: 'roadmap', note: 'roadmap' }],
       },
     ],

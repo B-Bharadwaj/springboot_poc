@@ -64,7 +64,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(normalizeEmail(request.getEmail())).orElse(null);
-        // Seeded users have no hash, so they cannot log in.
+        // A user without a hash cannot log in.
         String hash = (user != null && user.getPasswordHash() != null) ? user.getPasswordHash() : dummyHash;
         boolean passwordMatches = passwordEncoder.matches(request.getPassword(), hash);
         if (user == null || user.getPasswordHash() == null || !passwordMatches) {

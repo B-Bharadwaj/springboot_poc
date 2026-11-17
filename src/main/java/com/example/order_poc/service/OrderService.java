@@ -14,11 +14,14 @@ import com.example.order_poc.model.User;
 import com.example.order_poc.repository.OrderRepository;
 import com.example.order_poc.repository.ProductRepository;
 import com.example.order_poc.repository.UserRepository;
+import com.example.order_poc.scheduling.OrderStatusScheduler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -34,14 +37,17 @@ public class OrderService {
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final OrderMapper orderMapper;
+    private final OrderStatusScheduler orderStatusScheduler;
 
-    // Spring passes in repositories and mapper (constructor injection).
+    // Spring passes in repositories, mapper and the status timer (constructor injection).
     public OrderService(OrderRepository orderRepository, UserRepository userRepository,
-                        ProductRepository productRepository, OrderMapper orderMapper) {
+                        ProductRepository productRepository, OrderMapper orderMapper,
+                        OrderStatusScheduler orderStatusScheduler) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.orderMapper = orderMapper;
+        this.orderStatusScheduler = orderStatusScheduler;
     }
 
     // One transaction keeps the session open for lazy loading.
@@ -86,9 +92,12 @@ public class OrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found for the current login"));
         log.info("Placing order for user {} with {} lines", user.getId(), request.getItems().size());
 
+        // Atomic +1 locks the user row until commit; a rollback undoes it.
+        userRepository.incrementOrderCounter(user.getId());
         Order order = new Order();
+        order.setOrderNumber(userRepository.findOrderCounter(user.getId()));
         order.setUser(user);
-        order.setStatus("NEW");
+        order.setStatus("PLACED");
         order.setCreatedAt(LocalDateTime.now());
 
         for (OrderLineRequest line : request.getItems()) {
@@ -100,9 +109,8 @@ public class OrderService {
                 log.warn("Insufficient stock for product {}: requested {}, available {}",
                         product.getId(), line.getQuantity(), product.getQuantity());
                 // 409 Conflict; rollback undoes earlier stock changes too.
-                throw new InsufficientStockException("Insufficient stock for product '" + product.getName()
-                        + "' (id " + product.getId() + "): requested " + line.getQuantity()
-                        + ", available " + product.getQuantity());
+                // Client message hides stock numbers; the log keeps them.
+                throw new InsufficientStockException("Not enough stock for product '" + product.getName() + "'");
             }
             product.setQuantity(product.getQuantity() - line.getQuantity());
             // UPDATE stock; dirty checking would also save it.
@@ -120,6 +128,30 @@ public class OrderService {
         // INSERT order; cascade inserts items; commits on return.
         Order saved = orderRepository.save(order);
         log.info("Placed order {} with {} lines", saved.getId(), saved.getItems().size());
+        startStatusTimerAfterCommit();
         return orderMapper.toResponse(saved);
+    }
+
+    // Runs after the commit, so the timer sees the new order.
+    private void startStatusTimerAfterCommit() {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    startStatusTimer();
+                }
+            });
+        } else {
+            startStatusTimer();
+        }
+    }
+
+    // A failure here must never undo or fail the order.
+    private void startStatusTimer() {
+        try {
+            orderStatusScheduler.ensureRunning();
+        } catch (RuntimeException e) {
+            log.warn("Could not start the order status timer: {}", e.getMessage());
+        }
     }
 }

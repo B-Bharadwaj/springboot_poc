@@ -1,0 +1,302 @@
+/* Split-screen layout for login, register, forgot and reset password. */
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+/* Branded side panel; its colours stay the same in both themes. */
+.auth-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+  padding: var(--sp-10) var(--sp-12);
+  overflow: hidden;
+  background: linear-gradient(150deg, #1e1b4b 0%, #3730a3 48%, #5b4ff0 100%);
+  color: #fff;
+}
+
+/* Faint grid drawn with gradients, faded out towards the bottom. */
+.auth-aside::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 20% 0%, #000 0%, transparent 72%);
+}
+
+/* Soft glow in the bottom corner. */
+.auth-aside::after {
+  content: "";
+  position: absolute;
+  right: -140px;
+  bottom: -140px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(165, 180, 252, 0.45), transparent 68%);
+}
+
+.auth-aside > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--sp-3);
+  color: #fff;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.auth-brand:hover {
+  text-decoration: none;
+}
+
+.auth-brand .brand-mark {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.auth-pitch {
+  margin-top: auto;
+}
+
+.auth-headline {
+  max-width: 15ch;
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.auth-sub {
+  max-width: 44ch;
+  margin-top: var(--sp-4);
+  color: #d5d9ff;
+  font-size: var(--fs-lg);
+}
+
+/* The four order statuses, drawn as a small track. */
+.status-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.status-track li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: #e0e3ff;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: 0.06em;
+}
+
+.status-track li span {
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.status-track li + li::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.auth-points {
+  display: grid;
+  gap: var(--sp-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.auth-points li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: #e7e9ff;
+  font-size: var(--fs-sm);
+}
+
+.auth-points svg {
+  flex: none;
+  padding: 7px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.auth-aside-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-aside :focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7);
+}
+
+/* Form side */
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-4) var(--sp-6) var(--sp-8);
+}
+
+.auth-top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.auth-body {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  padding: var(--sp-6) 0;
+}
+
+.auth-head {
+  margin-bottom: var(--sp-6);
+}
+
+.auth-head p {
+  margin-top: var(--sp-2);
+  color: var(--text-muted);
+}
+
+.auth-card {
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-card .tabs {
+  margin-bottom: var(--sp-5);
+}
+
+.form {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.auth-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-5);
+  font-size: var(--fs-sm);
+}
+
+.auth-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+/* Quiet link to the public tour, below the form. */
+.auth-explore {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2) var(--sp-5);
+  padding-top: var(--sp-4);
+  margin-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+
+.auth-explore a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.auth-explore a:hover {
+  color: var(--accent-text);
+}
+
+/* Shown only where the side panel hides its "Take a tour". */
+.auth-explore .auth-tour-sm {
+  display: none;
+}
+
+/* Phone and tablet: the side panel shrinks to a header band. */
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .auth-aside {
+    gap: var(--sp-4);
+    padding: var(--sp-5) var(--sp-4) var(--sp-6);
+  }
+
+  .auth-pitch {
+    margin-top: 0;
+  }
+
+  .auth-headline {
+    max-width: none;
+    font-size: var(--fs-xl);
+  }
+
+  .auth-sub,
+  .auth-points,
+  .status-track,
+  .auth-aside-link {
+    display: none;
+  }
+
+  .auth-explore .auth-tour-sm {
+    display: inline-flex;
+  }
+
+  .auth-main {
+    padding: var(--sp-3) var(--sp-4) var(--sp-8);
+  }
+
+  .auth-body {
+    margin: 0 auto;
+    padding-top: var(--sp-3);
+  }
+}
+
+/* Inside a form the grid gap already spaces the alert. */
+.form .alert {
+  margin-bottom: 0;
+}

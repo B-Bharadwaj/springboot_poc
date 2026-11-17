@@ -1,6 +1,7 @@
 package com.example.order_poc.model;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -42,6 +43,10 @@ public class Order {
     // Foreign key column orders.user_id.
     @JoinColumn(name = "user_id")
     private User user;
+
+    // This user's 1, 2, 3... number; unique together with user_id.
+    @Column(name = "order_number", nullable = false)
+    private Integer orderNumber;    
 
     private LocalDateTime createdAt;
     private String status;

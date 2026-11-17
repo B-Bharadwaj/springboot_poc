@@ -1,12 +1,7 @@
-// Red (error) or green (success) message with a close button.
+import Alert from './Alert.jsx';
+
+// Shows a {type, text} banner object as an Alert, or nothing.
 export default function ErrorBanner({ banner, onClose }) {
   if (!banner) return null;
-  return (
-    <div className={`banner banner-${banner.type}`} role={banner.type === 'error' ? 'alert' : 'status'}>
-      <span>{banner.text}</span>
-      <button type="button" className="banner-close" aria-label="Dismiss" onClick={onClose}>
-        ×
-      </button>
-    </div>
-  );
+  return <Alert type={banner.type} onClose={onClose}>{banner.text}</Alert>;
 }

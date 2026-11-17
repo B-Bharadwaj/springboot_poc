@@ -7,6 +7,7 @@ import com.example.order_poc.security.RestAccessDeniedHandler;
 import com.example.order_poc.security.RestAuthenticationEntryPoint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -35,6 +36,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/swagger-ui/**", "/swagger-ui.html",
                                 "/v3/api-docs/**", "/actuator/health", "/hello").permitAll()
+                        // Anyone may browse products; a token only changes the view.
+                        .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
                         .anyRequest().authenticated())
                 // 401 JSON without a valid token; 403 JSON without permission.
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(entryPoint)

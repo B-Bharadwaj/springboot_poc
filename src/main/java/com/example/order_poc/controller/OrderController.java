@@ -55,8 +55,12 @@ public class OrderController {
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "404", description = "User or product not found",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "409", description = "Not enough stock",
+    @ApiResponse(responseCode = "409", description = "Not enough stock for product '<name>'; no stock numbers",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "403", description = "User role required; admins cannot place orders",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    // Only USER accounts place orders; an ADMIN gets 403.
+    @PreAuthorize("hasRole('USER')")
     @PostMapping
     // Spring passes the logged-in user; getName() is the email.
     public ResponseEntity<OrderResponse> placeOrder(@Valid @RequestBody PlaceOrderRequest request,

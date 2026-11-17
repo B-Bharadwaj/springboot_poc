@@ -18,3 +18,12 @@ logging:
     root: WARN
     # Our code logs info, e.g. placed orders.
     com.example.order_poc: INFO
+
+# Custom settings, bound to AppProperties.
+app:
+  orders:
+    # Minutes after createdAt before each status change.
+    shipped-after-minutes: 10
+    delivered-after-minutes: 20
+    # How often the scheduler looks for orders to move on.
+    check-interval-seconds: 60

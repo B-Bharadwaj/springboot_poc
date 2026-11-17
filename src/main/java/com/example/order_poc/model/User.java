@@ -31,7 +31,7 @@ public class User {
     private String name;
     private String email;
 
-    // BCrypt hash; null for seeded users without a password.
+    // BCrypt hash; null for a user without a password.
     // Sets column details; here the column name and length.
     @Column(name = "password_hash", length = 100)
     private String passwordHash;
@@ -39,4 +39,8 @@ public class User {
     // Stored as text, e.g. "USER"; matches the column default.
     @Column(nullable = false, length = 20)
     private String role = "USER";
+
+    // Orders placed so far; only the database changes it, never a stale copy.
+    @Column(name = "order_counter", insertable = false, updatable = false)
+    private int orderCounter;
 }

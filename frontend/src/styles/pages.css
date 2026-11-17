@@ -1,0 +1,625 @@
+/* Layouts shared by the pages inside the app shell. */
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.page-head p {
+  margin-top: var(--sp-1);
+}
+
+.page-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+/* Forms inside cards and dialogs */
+.form-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+/* Products: search and filter bar */
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-4) var(--sp-6);
+  padding: var(--sp-4) var(--sp-5);
+  margin-bottom: var(--sp-4);
+}
+
+.toolbar-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  flex: 1 1 300px;
+}
+
+.toolbar-form .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.toolbar-active {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-basis: 100%;
+}
+
+/* Product cells, used in tables and lists */
+.tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.product-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.product-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.product-id {
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.product-desc {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.stock-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.stock-cell .num {
+  min-width: 2ch;
+  font-weight: 600;
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: var(--sp-1);
+}
+
+.btn-ghost-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+/* Table without the outer frame, used inside cards. */
+.table-plain th {
+  background: transparent;
+}
+
+.table-plain th,
+.table-plain td {
+  padding-left: 0;
+  padding-right: var(--sp-3);
+}
+
+.table-plain th:last-child,
+.table-plain td:last-child {
+  padding-right: 0;
+}
+
+.table-plain tfoot th {
+  border-top: 1px solid var(--border);
+  color: var(--text);
+}
+
+.table-plain tfoot td {
+  border-top-color: var(--border);
+}
+
+.table-plain tbody tr:hover {
+  background: transparent;
+}
+
+.total {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+/* Place order: product list on the left, the order on the right. */
+.order-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.cart {
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--sp-5));
+}
+
+.picker-find {
+  flex: 0 1 220px;
+}
+
+.picker-find .input {
+  min-height: 36px;
+}
+
+.pick-list,
+.cart-lines {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--border);
+}
+
+.pick:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.pick-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pick-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--border);
+}
+
+.cart-line:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Row 1: tile, name, remove. Row 2: stepper and line total. */
+.cart-line > .btn-icon {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.cart-line > .stepper {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+}
+
+.cart-line-total {
+  grid-column: 3;
+  grid-row: 2;
+  font-weight: 600;
+}
+
+.cart-line-notes {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.cart-line-notes:empty {
+  display: none;
+}
+
+/* Quantity stepper: minus, number, plus in one control. */
+.stepper {
+  display: inline-flex;
+  align-items: stretch;
+  height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.stepper button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.stepper button:first-child {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.stepper button:last-child {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.stepper input {
+  width: 48px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  background: transparent;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.stepper input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.stepper input[aria-invalid="true"] {
+  color: var(--danger-text);
+}
+
+.stepper:has(input[aria-invalid="true"]) {
+  border-color: var(--danger);
+}
+
+.cart-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--sp-4) 0;
+  margin-top: var(--sp-2);
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.cart-total strong {
+  font-size: var(--fs-xl);
+}
+
+.cart > .field-error {
+  margin-bottom: var(--sp-3);
+}
+
+.cart .empty-state {
+  padding: var(--sp-8) var(--sp-4);
+}
+
+/* Order confirmation */
+.placed-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.placed-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.placed-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.placed .form-actions {
+  margin-top: var(--sp-5);
+}
+
+@media (max-width: 1000px) {
+  .order-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cart {
+    position: static;
+  }
+}
+
+/* Phones: each table row becomes a card. */
+@media (max-width: 720px) {
+  .table-wrap-cards {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  /* Direct children only, so a table inside a card is untouched. */
+  .table-wrap-cards > .table,
+  .table-wrap-cards > .table > tbody,
+  .table-wrap-cards > .table > tbody > tr,
+  .table-wrap-cards > .table > tbody > tr > td {
+    display: block;
+  }
+
+  /* Kept for screen readers, hidden from view. */
+  .table-wrap-cards > .table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-wrap-cards > .table > tbody > tr {
+    padding: var(--sp-4);
+    margin-bottom: var(--sp-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .table-wrap-cards > .table > tbody > tr > td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: var(--sp-1) 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .table-wrap-cards > .table > tbody > tr > td:first-child {
+    padding-bottom: var(--sp-3);
+  }
+
+  /* The column name is printed before each value. */
+  .table-wrap-cards > .table > tbody > tr > td[data-label]::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .form-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pick {
+    flex-wrap: wrap;
+  }
+
+  .pick-main {
+    flex-basis: calc(100% - 56px);
+  }
+}
+
+/* Hides the native up and down arrows on number inputs. */
+.no-spinner {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+.sort-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  margin-bottom: 12px;
+}
+
+.sort-bar select {
+  width: auto;
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sort-chevron {
+  opacity: 0.25;
+}
+
+.sort-chevron.active {
+  opacity: 1;
+}
+
+/* Shop: product cards in a grid, a cart button, the cart drawer. */
+.shop-title {
+  padding-left: var(--sp-4);
+  border-left: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.cart-button {
+  gap: 6px;
+}
+
+.cart-count {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.shop .sort-bar {
+  margin-top: var(--sp-4);
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--sp-5);
+  padding: 0;
+  margin: var(--sp-5) 0 0;
+  list-style: none;
+}
+
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+}
+
+.shop-card-body {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+}
+
+.shop-card h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.shop-card .product-desc {
+  margin: 0;
+}
+
+.shop-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.shop-card-meta-admin {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.shop-price {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}
+
+.stepper output {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.drawer-overlay {
+  place-items: stretch end;
+  padding: 0;
+}
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 420px);
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+  animation: slide-in 0.2s ease-out;
+}
+
+.drawer .modal-body {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.drawer .modal-footer {
+  display: block;
+  padding-top: 0;
+}
+
+.drawer-footer .cart-total {
+  margin-top: 0;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .shop-hide-sm {
+    display: none;
+  }
+
+  /* Logo only: the name is hidden by a zero font size. */
+  .shop .public-brand {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .shop-title {
+    padding-left: 0;
+    border-left: 0;
+    font-size: var(--fs-lg);
+  }
+}

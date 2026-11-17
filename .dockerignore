@@ -1,0 +1,18 @@
+# Keep the build context small and free of secrets.
+.git
+target
+frontend
+.vscode
+.idea
+**/node_modules
+.env
+.env.*
+**/*.env
+docker-compose*.yml
+docker-compose*.yaml
+compose*.yml
+compose*.yaml
+# The real login must never reach the jar or the image.
+src/main/resources/application-local.yml
+**/application-local*.yml
+**/application-local*.yml.example

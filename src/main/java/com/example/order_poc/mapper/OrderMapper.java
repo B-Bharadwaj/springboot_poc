@@ -18,8 +18,8 @@ public class OrderMapper {
         List<OrderItemResponse> items = order.getItems().stream()
                 .map(this::toItemResponse)
                 .toList();
-        return new OrderResponse(order.getId(), order.getUser().getName(), order.getStatus(),
-                order.getCreatedAt(), items);
+        return new OrderResponse(order.getId(), order.getOrderNumber(), order.getUser().getName(),
+                order.getStatus(), order.getCreatedAt(), items);
     }
 
     // getProduct() may run a lazy SELECT for the product.

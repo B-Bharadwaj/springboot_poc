@@ -53,6 +53,9 @@ app:
     expiration-minutes: 15
     # Frontend address used to build the reset link.
     base-url: ${RESET_BASE_URL:http://localhost:5173}
+  stock:
+    # Below this many units (and above 0) a product is low.
+    low-threshold: 5
 
 management:
   health:

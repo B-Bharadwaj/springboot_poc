@@ -14,7 +14,7 @@ export function clearToken() {
 }
 
 // Reads the JWT payload (base64url); the signature is checked only by the backend.
-export function decodeToken(token) {
+function decodeToken(token) {
   try {
     const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
@@ -45,4 +45,10 @@ export function peekFlash() {
 
 export function clearFlash() {
   sessionStorage.removeItem(FLASH_KEY);
+}
+
+// Only an internal path like "/order"; never "//host" or a full URL.
+export function safeReturnTo(value) {
+  // One leading slash, not followed by another slash or a backslash.
+  return typeof value === 'string' && /^\/(?![/\\])/.test(value) ? value : '/';
 }

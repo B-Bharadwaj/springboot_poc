@@ -2,9 +2,18 @@
 spring:
   jpa:
     # Print every SQL statement to the console.
-    show-sql: true
+    show-sql: ${SHOW_SQL:false}
 
 logging:
   level:
     # Show our own debug logs.
     com.example.order_poc: DEBUG
+
+# Custom settings, bound to AppProperties.
+app:
+  orders:
+    # Short times so the status changes during a demo.
+    shipped-after-minutes: 1
+    delivered-after-minutes: 2
+    # How often the scheduler looks for orders to move on.
+    check-interval-seconds: 15

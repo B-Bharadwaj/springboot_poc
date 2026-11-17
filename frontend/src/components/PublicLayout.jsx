@@ -1,15 +1,25 @@
 import { Outlet } from 'react-router-dom';
-import { getSession } from '../auth.js';
-import Navbar from './Navbar.jsx';
+import Brand from './Brand.jsx';
+import SessionButton from './SessionButton.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
-// Navbar plus page for routes that work without logging in.
+// Light layout for public pages: no sidebar and no user menu.
 export default function PublicLayout() {
   return (
-    <>
-      <Navbar session={getSession()} />
-      <main className="container">
+    <div className="public">
+      <header className="public-bar">
+        <div className="public-bar-inner">
+          <Brand to="/overview" className="brand public-brand" />
+          <span className="public-tagline">Spring Boot order management, explained</span>
+          <div className="public-actions">
+            <ThemeToggle />
+            <SessionButton className="btn btn-sm" />
+          </div>
+        </div>
+      </header>
+      <main className="public-main">
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }

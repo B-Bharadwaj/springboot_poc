@@ -1,11 +1,13 @@
 package com.example.order_poc.service;
 
+import com.example.order_poc.config.AppProperties;
 import com.example.order_poc.dto.ProductRequest;
 import com.example.order_poc.dto.ProductResponse;
 import com.example.order_poc.exception.ResourceNotFoundException;
 import com.example.order_poc.mapper.ProductMapper;
 import com.example.order_poc.model.Product;
 import com.example.order_poc.repository.ProductRepository;
+import com.example.order_poc.security.Viewer;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,43 +19,40 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
+    private final int lowThreshold;
 
-    // Spring passes in the repository and mapper (constructor injection).
-    public ProductService(ProductRepository productRepository, ProductMapper productMapper) {
+    // Spring passes in the repository, mapper and settings (constructor injection).
+    public ProductService(ProductRepository productRepository, ProductMapper productMapper,
+                          AppProperties appProperties) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
+        this.lowThreshold = appProperties.stock().lowThreshold();
     }
 
-    public List<ProductResponse> getAll() {
+    public List<ProductResponse> getAll(Viewer viewer) {
         // SELECT all products, then convert each to a response DTO.
-        return productRepository.findAll().stream()
-                .map(productMapper::toResponse)
-                .toList();
+        return toResponses(productRepository.findAll(), viewer);
     }
 
-    public ProductResponse getById(Long id) {
+    public ProductResponse getById(Long id, Viewer viewer) {
         // Unknown id throws ResourceNotFoundException, which returns 404.
-        return productMapper.toResponse(findProduct(id));
+        return toResponse(findProduct(id), viewer);
     }
 
-    public List<ProductResponse> searchByName(String name) {
-        // Derived query: WHERE name = ?, exact and case-sensitive.
-        return productRepository.findByName(name).stream()
-                .map(productMapper::toResponse)
-                .toList();
+    public List<ProductResponse> searchByName(String name, Viewer viewer) {
+        // Trimmed; a blank name matches every product.
+        return toResponses(productRepository.findByNameContainingIgnoreCase(name.trim()), viewer);
     }
 
-    public List<ProductResponse> findCheaperThan(double maxPrice) {
-        // Derived query: WHERE price < ?, strictly less than.
-        return productRepository.findByPriceLessThan(maxPrice).stream()
-                .map(productMapper::toResponse)
-                .toList();
+    public List<ProductResponse> findUpToPrice(double maxPrice, Viewer viewer) {
+        // Derived query: WHERE price <= ?, inclusive.
+        return toResponses(productRepository.findByPriceLessThanEqual(maxPrice), viewer);
     }
 
     public ProductResponse create(ProductRequest request) {
         Product product = productMapper.toEntity(request);
-        // id is null, so save() runs an INSERT.
-        return productMapper.toResponse(productRepository.save(product));
+        // id is null, so save() runs an INSERT; admins get the full view.
+        return toResponse(productRepository.save(product), Viewer.ADMIN);
     }
 
     public ProductResponse update(Long id, ProductRequest request) {
@@ -62,7 +61,7 @@ public class ProductService {
         Product product = productMapper.toEntity(request);
         // id is set, so save() runs an UPDATE.
         product.setId(id);
-        return productMapper.toResponse(productRepository.save(product));
+        return toResponse(productRepository.save(product), Viewer.ADMIN);
     }
 
     public void delete(Long id) {
@@ -70,6 +69,14 @@ public class ProductService {
         findProduct(id);
         // Runs a DELETE for this row.
         productRepository.deleteById(id);
+    }
+
+    private ProductResponse toResponse(Product product, Viewer viewer) {
+        return productMapper.toResponse(product, viewer, lowThreshold);
+    }
+
+    private List<ProductResponse> toResponses(List<Product> products, Viewer viewer) {
+        return products.stream().map(p -> toResponse(p, viewer)).toList();
     }
 
     private Product findProduct(Long id) {

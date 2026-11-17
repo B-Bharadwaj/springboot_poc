@@ -1,5 +1,6 @@
 package com.example.order_poc.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,6 +21,9 @@ import java.util.List;
 public class OrderResponse {
 
     private Long id;
+    // Swagger description of this JSON field.
+    @Schema(description = "The order's number for this user (1, 2, 3...), not the database id")
+    private Integer orderNumber;
     private String userName;
     private String status;
     private LocalDateTime createdAt;

@@ -1,9 +1,15 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Link2Off } from 'lucide-react';
 import { api, bannerMessage, fieldErrorMap, hasFieldErrors } from '../api.js';
-import EndpointList from '../components/EndpointList.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
+import Button from '../components/Button.jsx';
+import Card from '../components/Card.jsx';
+import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 import FieldError from '../components/FieldError.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
+import PasswordStrength from '../components/PasswordStrength.jsx';
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -39,34 +45,35 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="container narrow">
-      <h1>Reset password</h1>
-      <EndpointList endpoints={[['POST', '/api/auth/reset-password']]} />
-
-      {!token ? (
-        <div className="banner banner-error" role="alert">This reset link is invalid</div>
-      ) : (
-        <>
-          <ErrorBanner banner={banner} onClose={() => setBanner(null)} />
-          <form className="card" onSubmit={submit} noValidate>
-            <label htmlFor="rp-new">New password <span className="hint">(8 to 72 characters)</span></label>
-            <input id="rp-new" type="password" autoComplete="new-password" value={form.newPassword}
-              onChange={(e) => setForm({ ...form, newPassword: e.target.value })} />
-            <FieldError message={errors.newPassword} />
-
-            <label htmlFor="rp-confirm">Confirm password</label>
-            <input id="rp-confirm" type="password" autoComplete="new-password" value={form.confirm}
-              onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
-            <FieldError message={errors.confirm} />
-
-            <FieldError message={errors.token} />
-            <button type="submit" disabled={busy}>
-              {busy ? 'Updating…' : 'Update password'}
-              <span className="btn-endpoint">POST /api/auth/reset-password</span>
-            </button>
-          </form>
-        </>
-      )}
-    </main>
+    <AuthLayout
+      title="Choose a new password"
+      subtitle={token ? 'The link from your email works once.' : undefined}
+      footer={<Link to="/login"><ArrowLeft size={16} aria-hidden="true" /> Back to sign in</Link>}
+    >
+      <Card className="auth-card">
+        {!token ? (
+          <EmptyState icon={Link2Off} title="This reset link is invalid"
+            action={<Link to="/forgot-password" className="btn">Request a new link</Link>}>
+            The address has no reset token. Open the link from your email again, or ask for a new one.
+          </EmptyState>
+        ) : (
+          <>
+            <ErrorBanner banner={banner} onClose={() => setBanner(null)} />
+            <form className="form" onSubmit={submit} noValidate>
+              <PasswordInput id="rp-new" label="New password" hint="8 to 72 characters"
+                autoComplete="new-password" value={form.newPassword} error={errors.newPassword}
+                onChange={(e) => setForm({ ...form, newPassword: e.target.value })}>
+                <PasswordStrength password={form.newPassword} />
+              </PasswordInput>
+              <PasswordInput id="rp-confirm" label="Confirm password" autoComplete="new-password"
+                value={form.confirm} error={errors.confirm}
+                onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
+              <FieldError message={errors.token} />
+              <Button type="submit" block loading={busy}>{busy ? 'Updating…' : 'Update password'}</Button>
+            </form>
+          </>
+        )}
+      </Card>
+    </AuthLayout>
   );
 }

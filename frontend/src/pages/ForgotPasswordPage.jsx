@@ -1,8 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { api, bannerMessage, fieldErrorMap, hasFieldErrors } from '../api.js';
-import EndpointList from '../components/EndpointList.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
+import Button from '../components/Button.jsx';
+import Card from '../components/Card.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
-import FieldError from '../components/FieldError.jsx';
+import Input from '../components/Input.jsx';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -28,22 +32,19 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="container narrow">
-      <h1>Forgot password</h1>
-      <EndpointList endpoints={[['POST', '/api/auth/forgot-password']]} />
-      <ErrorBanner banner={banner} onClose={() => setBanner(null)} />
-
-      <form className="card" onSubmit={submit} noValidate>
-        <label htmlFor="fp-email">Email</label>
-        <input id="fp-email" type="email" autoComplete="username" value={email}
-          onChange={(e) => setEmail(e.target.value)} />
-        <FieldError message={errors.email} />
-
-        <button type="submit" disabled={busy}>
-          {busy ? 'Sending…' : 'Send reset link'}
-          <span className="btn-endpoint">POST /api/auth/forgot-password</span>
-        </button>
-      </form>
-    </main>
+    <AuthLayout
+      title="Forgot your password?"
+      subtitle="Enter your email. If it has an account, we send a link that works for 15 minutes."
+      footer={<Link to="/login"><ArrowLeft size={16} aria-hidden="true" /> Back to sign in</Link>}
+    >
+      <Card className="auth-card">
+        <ErrorBanner banner={banner} onClose={() => setBanner(null)} />
+        <form className="form" onSubmit={submit} noValidate>
+          <Input id="fp-email" label="Email" type="email" autoComplete="username"
+            value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
+          <Button type="submit" block loading={busy}>{busy ? 'Sending…' : 'Send reset link'}</Button>
+        </form>
+      </Card>
+    </AuthLayout>
   );
 }

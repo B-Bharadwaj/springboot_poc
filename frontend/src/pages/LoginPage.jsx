@@ -1,18 +1,31 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, bannerMessage, fieldErrorMap, hasFieldErrors } from '../api.js';
-import { clearFlash, getSession, peekFlash, setToken } from '../auth.js';
-import EndpointList from '../components/EndpointList.jsx';
+import { clearFlash, getSession, peekFlash, safeReturnTo, setToken } from '../auth.js';
+import Alert from '../components/Alert.jsx';
+import AuthLayout from '../components/AuthLayout.jsx';
+import Button from '../components/Button.jsx';
+import Card from '../components/Card.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
-import FieldError from '../components/FieldError.jsx';
+import Input from '../components/Input.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
+import PasswordStrength from '../components/PasswordStrength.jsx';
+
+const TABS = [['login', 'Sign in'], ['register', 'Register']];
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [tab, setTab] = useState('login');
+  const [params] = useSearchParams();
+  // Where to go after signing in, e.g. /order from the cart.
+  const returnTo = safeReturnTo(params.get('returnTo'));
+  const [tab, setTab] = useState(params.get('tab') === 'register' ? 'register' : 'login');
   const [banner, setBanner] = useState(() => {
     const flash = peekFlash();
     if (flash) return { type: 'error', text: flash };
+    // Blue message passed by the cart's Checkout.
+    const notice = location.state && location.state.notice;
+    if (notice) return { type: 'info', text: notice };
     // Green message passed by the reset password page.
     const success = location.state && location.state.success;
     return success ? { type: 'success', text: success } : null;
@@ -27,10 +40,10 @@ export default function LoginPage() {
   // Removed after the first render so a reload does not show it again.
   useEffect(() => {
     clearFlash();
-    if (location.state) navigate(location.pathname, { replace: true, state: null });
+    if (location.state) navigate(location.pathname + location.search, { replace: true, state: null });
   }, []);
 
-  if (getSession()) return <Navigate to="/products" replace />;
+  if (getSession()) return <Navigate to={returnTo} replace />;
 
   function switchTab(next) {
     setTab(next);
@@ -45,7 +58,7 @@ export default function LoginPage() {
     try {
       const data = await api('/api/auth/login', { method: 'POST', body: login });
       setToken(data.token);
-      navigate('/products', { replace: true });
+      navigate(returnTo, { replace: true });
     } catch (err) {
       if (err.status === 401) setLoginMessage(err.message);
       else if (hasFieldErrors(err)) setLoginErrors(fieldErrorMap(err));
@@ -72,67 +85,59 @@ export default function LoginPage() {
     }
   }
 
+  const isLogin = tab === 'login';
+
   return (
-    <main className="container narrow">
-      <h1>Order POC</h1>
-      <EndpointList endpoints={[['POST', '/api/auth/login'], ['POST', '/api/auth/register']]} />
-      <div className="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'login'}
-          className={tab === 'login' ? 'tab active' : 'tab'} onClick={() => switchTab('login')}>
-          Login
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'register'}
-          className={tab === 'register' ? 'tab active' : 'tab'} onClick={() => switchTab('register')}>
-          Register
-        </button>
-      </div>
+    <AuthLayout
+      title={isLogin ? 'Welcome back' : 'Create your account'}
+      subtitle={isLogin ? 'Sign in to manage products and orders.' : 'New accounts start with the USER role.'}
+    >
+      <Card className="auth-card">
+        <div className="tabs" role="tablist" aria-label="Sign in or register">
+          {TABS.map(([key, label]) => (
+            <button key={key} type="button" role="tab" id={`tab-${key}`} className="tab"
+              aria-selected={tab === key} aria-controls="auth-panel" onClick={() => switchTab(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
 
-      <ErrorBanner banner={banner} onClose={() => setBanner(null)} />
+        <div id="auth-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+          <ErrorBanner banner={banner} onClose={() => setBanner(null)} />
 
-      {tab === 'login' ? (
-        <form className="card" onSubmit={submitLogin} noValidate>
-          <label htmlFor="login-email">Email</label>
-          <input id="login-email" type="email" autoComplete="username" value={login.email}
-            onChange={(e) => setLogin({ ...login, email: e.target.value })} />
-          <FieldError message={loginErrors.email} />
-
-          <label htmlFor="login-password">Password</label>
-          <input id="login-password" type="password" autoComplete="current-password" value={login.password}
-            onChange={(e) => setLogin({ ...login, password: e.target.value })} />
-          <FieldError message={loginErrors.password} />
-
-          <button type="submit" disabled={busy}>
-            {busy ? 'Logging in…' : 'Log in'}
-            <span className="btn-endpoint">POST /api/auth/login</span>
-          </button>
-          <FieldError message={loginMessage} />
-          <p className="form-link">
-            <Link to="/forgot-password">Forgot password?</Link>
-          </p>
-        </form>
-      ) : (
-        <form className="card" onSubmit={submitRegister} noValidate>
-          <label htmlFor="reg-name">Name</label>
-          <input id="reg-name" value={register.name}
-            onChange={(e) => setRegister({ ...register, name: e.target.value })} />
-          <FieldError message={registerErrors.name} />
-
-          <label htmlFor="reg-email">Email</label>
-          <input id="reg-email" type="email" autoComplete="username" value={register.email}
-            onChange={(e) => setRegister({ ...register, email: e.target.value })} />
-          <FieldError message={registerErrors.email} />
-
-          <label htmlFor="reg-password">Password <span className="hint">(8 to 72 characters)</span></label>
-          <input id="reg-password" type="password" autoComplete="new-password" value={register.password}
-            onChange={(e) => setRegister({ ...register, password: e.target.value })} />
-          <FieldError message={registerErrors.password} />
-
-          <button type="submit" disabled={busy}>
-            {busy ? 'Registering…' : 'Register'}
-            <span className="btn-endpoint">POST /api/auth/register</span>
-          </button>
-        </form>
-      )}
-    </main>
+          {isLogin ? (
+            <form className="form" onSubmit={submitLogin} noValidate>
+              <Input id="login-email" label="Email" type="email" autoComplete="username"
+                value={login.email} error={loginErrors.email}
+                onChange={(e) => setLogin({ ...login, email: e.target.value })} />
+              <PasswordInput id="login-password" label="Password" autoComplete="current-password"
+                value={login.password} error={loginErrors.password}
+                onChange={(e) => setLogin({ ...login, password: e.target.value })} />
+              <div className="form-row">
+                <span />
+                <Link to="/forgot-password">Forgot password?</Link>
+              </div>
+              {loginMessage && <Alert type="error">{loginMessage}</Alert>}
+              <Button type="submit" block loading={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
+            </form>
+          ) : (
+            <form className="form" onSubmit={submitRegister} noValidate>
+              <Input id="reg-name" label="Name" autoComplete="name"
+                value={register.name} error={registerErrors.name}
+                onChange={(e) => setRegister({ ...register, name: e.target.value })} />
+              <Input id="reg-email" label="Email" type="email" autoComplete="username"
+                value={register.email} error={registerErrors.email}
+                onChange={(e) => setRegister({ ...register, email: e.target.value })} />
+              <PasswordInput id="reg-password" label="Password" hint="8 to 72 characters"
+                autoComplete="new-password" value={register.password} error={registerErrors.password}
+                onChange={(e) => setRegister({ ...register, password: e.target.value })}>
+                <PasswordStrength password={register.password} />
+              </PasswordInput>
+              <Button type="submit" block loading={busy}>{busy ? 'Creating account…' : 'Create account'}</Button>
+            </form>
+          )}
+        </div>
+      </Card>
+    </AuthLayout>
   );
 }

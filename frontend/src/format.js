@@ -10,3 +10,8 @@ export function formatDate(value) {
 export function toNumber(value) {
   return value === '' || value == null ? null : Number(value);
 }
+
+// Sum of quantity x unit price over the lines of an order.
+export function orderTotal(items) {
+  return items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+}
