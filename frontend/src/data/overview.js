@@ -62,7 +62,7 @@ export const sections = [
       },
       {
         feature: 'Orders',
-        what: 'Place order (USER only; an ADMIN gets 403), paginated list, slow and fast demo endpoints.',
+        what: 'Place order (USER only; an ADMIN gets 403), paginated list, slow and fast demo endpoints. Every order shows two numbers: the Order ID (orders.id, the reference quoted to support) and the per-user Order no (1, 2, 3...). The list searches by Order ID for everyone (exact; a user only finds their own orders, another id gives an empty page) and by user name for admins (contains, any case), built from JPA Specifications.',
         where: [
           { label: 'Place order', to: '/order', userOnly: true },
           { label: 'Orders', to: '/orders' },
@@ -108,7 +108,7 @@ export const sections = [
       },
       {
         feature: 'Derived queries',
-        what: 'findByNameContainingIgnoreCase (name contains, any case), findByPriceLessThanEqual (price up to, inclusive), findByEmail, existsByEmail, findByUserEmail, existsByStatusIn.',
+        what: 'findByNameContainingIgnoreCase (name contains, any case), findByPriceLessThanEqual (price up to, inclusive), findByEmail, existsByEmail, existsByStatusIn.',
         where: [{ label: 'Products', to: '/products' }],
       },
       {

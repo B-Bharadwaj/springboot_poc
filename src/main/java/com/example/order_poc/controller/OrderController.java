@@ -6,6 +6,7 @@ import com.example.order_poc.dto.PlaceOrderRequest;
 import com.example.order_poc.service.OrderService;
 import com.example.order_poc.dto.ErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -101,9 +103,16 @@ public class OrderController {
     @ApiResponse(responseCode = "400", description = "Invalid sort property or parameter",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @GetMapping("/page")
-    public ResponseEntity<PageResponse<OrderResponse>> getPage(Pageable pageable, Authentication authentication) {
+    public ResponseEntity<PageResponse<OrderResponse>> getPage(
+            // Swagger description for one request parameter.
+            @Parameter(description = "Exact order id; users only find their own orders")
+            @RequestParam(required = false) Long orderId,
+            @Parameter(description = "Admin only: part of the user's name, any case")
+            @RequestParam(required = false) String userName,
+            Pageable pageable, Authentication authentication) {
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
-        return ResponseEntity.ok(orderService.getOrdersPage(authentication.getName(), isAdmin, pageable));
+        return ResponseEntity.ok(orderService.getOrdersPage(authentication.getName(), isAdmin,
+                orderId, userName, pageable));
     }
 }

@@ -231,7 +231,7 @@ export default function OrderPage() {
             <div className="placed-head">
               <span className="placed-icon"><CircleCheck size={26} aria-hidden="true" /></span>
               <div>
-                <h2 id="placed-title" role="status">Order #{placed.orderNumber} placed</h2>
+                <h2 id="placed-title" role="status">Order placed. Order ID {placed.id}, your order no {placed.orderNumber}</h2>
                 <p className="muted">{formatDate(placed.createdAt)} · for {placed.userName}</p>
               </div>
               <StatusBadge status={placed.status} />

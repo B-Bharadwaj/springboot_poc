@@ -137,11 +137,11 @@ export default function DashboardPage() {
           <ul className="recent">
             {recent.map((order) => (
               <li className="recent-row" key={order.id}>
-                <span className="recent-id">#{order.orderNumber}</span>
+                <span className="recent-id">Order ID {order.id}</span>
                 <span className="recent-main">
                   <span className="product-name">{order.userName}</span>
                   <span className="recent-meta">
-                    {formatDate(order.createdAt)} · {order.items.length} {order.items.length === 1 ? 'item' : 'items'}
+                    Order no {order.orderNumber} · {formatDate(order.createdAt)} · {order.items.length} {order.items.length === 1 ? 'item' : 'items'}
                   </span>
                 </span>
                 <StatusBadge status={order.status} />
