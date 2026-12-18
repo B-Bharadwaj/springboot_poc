@@ -2,7 +2,7 @@
 spring:
   jpa:
     # Print every SQL statement to the console.
-    show-sql: ${SHOW_SQL:false}
+    show-sql: ${SHOW_SQL:true}
 
 logging:
   level:

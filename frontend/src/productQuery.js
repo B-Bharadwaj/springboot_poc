@@ -16,6 +16,7 @@ export function urlFor(filter) {
 }
 
 export function filterText(filter) {
+  if (filter.type === 'id') return `Product ID ${filter.value}`;
   return filter.type === 'search' ? `Name contains "${filter.value}"` : `Price up to ${filter.value}`;
 }
 

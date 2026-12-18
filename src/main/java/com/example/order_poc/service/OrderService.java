@@ -17,6 +17,7 @@ import com.example.order_poc.repository.ProductRepository;
 import com.example.order_poc.repository.UserRepository;
 import com.example.order_poc.scheduling.OrderStatusScheduler;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -97,6 +98,8 @@ public class OrderService {
                 page.getTotalElements(), page.getTotalPages());
     }
 
+    // Stock changes here, so clear the product caches (only after a successful commit).
+    @CacheEvict(cacheNames = {"product", "products"}, allEntries = true)
     // Read-write transaction: any exception rolls back all changes.
     @Transactional
     public OrderResponse placeOrder(String email, PlaceOrderRequest request) {
@@ -117,6 +120,11 @@ public class OrderService {
             // SELECT product; lambda throws 404 if not found.
             Product product = productRepository.findById(line.getProductId())
                     .orElseThrow(() -> new ResourceNotFoundException("Product not found with id " + line.getProductId()));
+
+            // Archived products cannot be ordered; checked before any stock change.
+            if (!product.isActive()) {
+                throw new ResourceNotFoundException("Product is no longer available");
+            }
 
             if (product.getQuantity() < line.getQuantity()) {
                 log.warn("Insufficient stock for product {}: requested {}, available {}",

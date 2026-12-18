@@ -1,0 +1,15 @@
+Here is a short demo you can do in about two minutes. Have Docker Desktop, the backend terminal with SHOW_SQL=true, and a second terminal ready.
+
+1. Show that Redis is running
+
+docker ps
+docker exec order-redis redis-cli ping
+
+docker ps lists the order-redis container, and ping replies PONG
+
+3. Show what's inside Redis
+
+docker exec order-redis redis-cli keys "*"
+docker exec order-redis redis-cli ttl "products::GUEST"
+
+You'll see the cached keys, one per role, and the TTL counting down from 600. 

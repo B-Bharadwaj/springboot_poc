@@ -131,15 +131,13 @@ public class ProductController {
         return ResponseEntity.ok(productService.update(id, request));
     }
 
-    // Maps DELETE /{id}: 404 if not found.
-    @Operation(summary = "Delete a product (admin)")
+    // Maps DELETE /{id}: archives the product; 404 if not found.
+    @Operation(summary = "Archive a product (it is hidden, old orders keep it)")
     @SecurityRequirement(name = "bearerAuth")
-    @ApiResponse(responseCode = "204", description = "Product deleted")
+    @ApiResponse(responseCode = "204", description = "Product archived")
     @ApiResponse(responseCode = "400", description = "Id is not a number",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "404", description = "Product not found",
-            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "409", description = "Product is used in orders",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "403", description = "Admin role required",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))

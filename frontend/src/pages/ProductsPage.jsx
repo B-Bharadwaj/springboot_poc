@@ -52,12 +52,25 @@ export default function ProductsPage() {
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [deleteError, setDeleteError] = useState('');
+  // The admin "Find product by ID" box.
+  const [idText, setIdText] = useState('');
+  const [idError, setIdError] = useState('');
+
+  // ID filter: GET one product as a one-row list; 404 gives an empty list ("Product not found").
+  async function loadOne(id) {
+    try {
+      return [await api(`/api/products/${id}`)];
+    } catch (err) {
+      if (err.status === 404) return [];
+      throw err;
+    }
+  }
 
   async function load(nextFilter = filter) {
     const mine = ++latest.current;
     try {
       const [list, all] = await Promise.all([
-        api(urlFor(nextFilter)),
+        nextFilter.type === 'id' ? loadOne(nextFilter.value) : api(urlFor(nextFilter)),
         nextFilter.type === 'all' ? null : api('/api/products'),
       ]);
       if (mine !== latest.current) return;
@@ -75,6 +88,14 @@ export default function ProductsPage() {
   }, []);
 
   async function applyFilter(nextFilter) {
+    // One filter at a time: the ID filter empties the other boxes, and any other filter empties the ID box.
+    if (nextFilter.type === 'id') {
+      setSearch('');
+      setMaxPrice('');
+    } else {
+      setIdText('');
+      setIdError('');
+    }
     setBusy(true);
     await load(nextFilter);
     setBusy(false);
@@ -85,6 +106,18 @@ export default function ProductsPage() {
     setMaxPrice('');
     setSort('default');
     applyFilter(ALL);
+  }
+
+  // Empty or invalid id: no request, the table stays as it is.
+  function submitId() {
+    const text = idText.trim();
+    const id = Number(text);
+    if (text === '' || !Number.isInteger(id) || id < 1) {
+      setIdError('Enter a product ID: a whole number, 1 or more');
+      return;
+    }
+    setIdError('');
+    applyFilter({ type: 'id', value: id });
   }
 
   // A blank search shows everything.
@@ -117,12 +150,12 @@ export default function ProductsPage() {
     setBusy(true);
     try {
       await api(`/api/products/${deleting.id}`, { method: 'DELETE' });
-      toast.success(`Deleted product #${deleting.id}`);
+      toast.success(`Archived product #${deleting.id}`);
       setDeleting(null);
       load();
     } catch (err) {
       if (err.status === 404) onNotFound(err);
-      // 409 (used in an order) and 403 stay visible in the dialog.
+      // 403 and a failed request stay visible in the dialog.
       else setDeleteError(bannerMessage(err));
     } finally {
       setBusy(false);
@@ -160,6 +193,16 @@ export default function ProductsPage() {
             <SlidersHorizontal size={16} aria-hidden="true" /> Filter
           </Button>
         </form>
+        {isAdmin && (
+          <form className="toolbar-form" onSubmit={(e) => { e.preventDefault(); submitId(); }} noValidate>
+            <Input id="find-id" label="Find product by ID" type="number" step="1" min="1" value={idText}
+              className="input no-spinner" onWheel={(e) => e.currentTarget.blur()} placeholder="Product ID"
+              error={idError} onChange={(e) => setIdText(e.target.value)} />
+            <Button type="submit" variant="secondary" disabled={busy}>
+              <Search size={16} aria-hidden="true" /> Find
+            </Button>
+          </form>
+        )}
         {filtered && (
           <div className="toolbar-active">
             <span className="badge badge-accent">{filterText(filter)}</span>
@@ -183,10 +226,11 @@ export default function ProductsPage() {
 
       {products && products.length === 0 && (
         <Card>
-          <EmptyState icon={PackageSearch} title={filtered ? 'No products match your search' : 'No products yet'}
+          <EmptyState icon={PackageSearch}
+            title={filter.type === 'id' ? 'Product not found' : filtered ? 'No products match your search' : 'No products yet'}
             action={filtered && <Button variant="secondary" onClick={clearFilter}>Clear</Button>}>
             {filtered
-              ? 'Try a shorter name or a higher price.'
+              ? filter.type === 'id' ? 'Check the ID and try again.' : 'Try a shorter name or a higher price.'
               : isAdmin ? 'Use "Add product" to create the first one.' : 'An ADMIN can add products.'}
           </EmptyState>
         </Card>
@@ -205,6 +249,7 @@ export default function ProductsPage() {
         <Table cards aria-busy={!products}>
           <thead>
             <tr>
+              {isAdmin && <th>ID</th>}
               <SortHeader label="Product" field="name" sort={sort} onSort={setSort} />
               <SortHeader label="Price" field="price" sort={sort} onSort={setSort} className="num" />
               <th>Stock</th>
@@ -214,6 +259,7 @@ export default function ProductsPage() {
           <tbody>
             {!products && [1, 2, 3, 4, 5].map((n) => (
               <tr key={n}>
+                {isAdmin && <td data-label="ID"><Skeleton width={24} /></td>}
                 <td>
                   <span className="product-cell">
                     <Skeleton width={40} height={40} radius={10} />
@@ -227,11 +273,13 @@ export default function ProductsPage() {
             ))}
             {shown && shown.map((p) => (
               <tr key={p.id}>
+                {/* The id is for admins only. */}
+                {isAdmin && <td data-label="ID"><span className="product-id">{p.id}</span></td>}
                 <td>
                   <div className="product-cell">
                     <ProductTile colour={colours.get(p.id)} name={p.name} />
                     <div>
-                      <div className="product-name">{p.name} <span className="product-id">#{p.id}</span></div>
+                      <div className="product-name">{p.name}</div>
                       {p.description && <div className="product-desc">{p.description}</div>}
                     </div>
                   </div>
@@ -247,12 +295,12 @@ export default function ProductsPage() {
                 {isAdmin && (
                   <td className="num" data-label="Actions">
                     <span className="row-actions">
-                      <Button variant="secondary" size="sm" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p)}>
-                        <Pencil size={14} aria-hidden="true" /> Edit
+                      <Button variant="secondary" size="sm" aria-label={`${filter.type === 'id' ? 'Update' : 'Edit'} ${p.name}`} onClick={() => setEditing(p)}>
+                        <Pencil size={14} aria-hidden="true" /> {filter.type === 'id' ? 'Update' : 'Edit'}
                       </Button>
                       <Button variant="ghost" size="sm" className="btn-ghost-danger"
-                        aria-label={`Delete ${p.name}`} onClick={() => askDelete(p)}>
-                        <Trash2 size={14} aria-hidden="true" /> Delete
+                        aria-label={`Archive ${p.name}`} onClick={() => askDelete(p)}>
+                        <Trash2 size={14} aria-hidden="true" /> Archive
                       </Button>
                     </span>
                   </td>
@@ -271,9 +319,9 @@ export default function ProductsPage() {
       )}
 
       {deleting && (
-        <ConfirmDialog title="Delete this product?" confirmLabel={busy ? 'Deleting…' : 'Delete product'}
+        <ConfirmDialog title="Archive this product?" confirmLabel={busy ? 'Archiving…' : 'Archive product'}
           busy={busy} error={deleteError} onConfirm={confirmDelete} onCancel={() => setDeleting(null)}>
-          Product #{deleting.id} ({deleting.name}) will be removed. A product that appears in an order cannot be deleted.
+          {deleting.name} will be hidden from the shop and can no longer be ordered. Existing orders keep it.
         </ConfirmDialog>
       )}
     </>

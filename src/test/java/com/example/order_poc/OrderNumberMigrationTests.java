@@ -54,6 +54,17 @@ class OrderNumberMigrationTests {
     }
 
     @Test
+    void productsFromBeforeV7AreActive() throws Exception {
+        String url = "jdbc:h2:mem:migactive;DB_CLOSE_DELAY=-1";
+        flyway(url, "6").migrate();
+        try (Connection c = DriverManager.getConnection(url, "sa", ""); Statement s = c.createStatement()) {
+            s.execute("INSERT INTO products (name, price, quantity) VALUES ('old', 1.0, 1)");
+            flyway(url, "latest").migrate();
+            assertThat(query(c, "SELECT active FROM products WHERE name = 'old'")).containsExactly("TRUE");
+        }
+    }
+
+    @Test
     void worksWhenThereAreNoOrdersOrUsers() throws Exception {
         String url = "jdbc:h2:mem:migempty;DB_CLOSE_DELAY=-1";
         flyway(url, "latest").migrate();

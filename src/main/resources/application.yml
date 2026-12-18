@@ -22,6 +22,17 @@ spring:
       hibernate:
         # Load lazy data for up to 10 parents per query.
         default_batch_fetch_size: 10
+  data:
+    redis:
+      # Redis for the product cache; the host is "redis" in Docker.
+      host: ${REDIS_HOST:localhost}
+      port: 6379
+  cache:
+    # Product reads are cached in Redis.
+    type: redis
+    redis:
+      # Cached entries expire after 10 minutes.
+      time-to-live: 10m
   mail:
     # SMTP server; login from env vars or application-local.yml.
     host: ${MAIL_HOST:smtp.gmail.com}

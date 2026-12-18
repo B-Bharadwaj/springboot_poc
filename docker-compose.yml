@@ -19,6 +19,13 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Redis for the product cache; no password, local dev only.
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
   app:
     build: .
     depends_on:
@@ -38,6 +45,7 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       RESET_BASE_URL: ${RESET_BASE_URL:-http://localhost:5173}
+      REDIS_HOST: redis
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
       interval: 10s

@@ -9,9 +9,12 @@ import java.util.List;
 // Spring Data generates the implementation; CRUD methods are inherited.
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    // Derived query: name contains the text, any case.
-    List<Product> findByNameContainingIgnoreCase(String name);
+    // Derived query: WHERE active = true.
+    List<Product> findByActiveTrue();
 
-    // Derived query: WHERE price <= ?, inclusive.
-    List<Product> findByPriceLessThanEqual(double maxPrice);
+    // Derived query: active products whose name contains the text, any case.
+    List<Product> findByNameContainingIgnoreCaseAndActiveTrue(String name);
+
+    // Derived query: active products with price <= ?, inclusive.
+    List<Product> findByPriceLessThanEqualAndActiveTrue(double maxPrice);
 }

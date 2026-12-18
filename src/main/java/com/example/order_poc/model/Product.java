@@ -1,5 +1,6 @@
 package com.example.order_poc.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -34,4 +35,16 @@ public class Product {
     private double price;
     private int quantity;
     private String description;
+    // False once archived: hidden and not orderable, but the row stays.
+    @Column(nullable = false)
+    private boolean active = true;
+
+    // Same as the all-args constructor, new products start active.
+    public Product(Long id, String name, double price, int quantity, String description) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+        this.description = description;
+    }
 }

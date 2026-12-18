@@ -4,7 +4,7 @@ const SWAGGER = { label: 'Swagger UI', href: 'http://localhost:8081/swagger-ui.h
 export const counts = [
   { label: 'Endpoints', value: 16 },
   { label: 'Entities', value: 5 },
-  { label: 'Flyway migrations', value: 6 },
+  { label: 'Flyway migrations', value: 7 },
   { label: 'Roles', value: 2 },
   { label: 'Profiles', value: 3 },
 ];
@@ -57,7 +57,7 @@ export const sections = [
     items: [
       {
         feature: 'Products CRUD',
-        what: 'Public GET list, GET by id, search (name contains, any case) and up-to-price filter (inclusive); POST, PUT and DELETE are ADMIN only.',
+        what: 'Public GET list, GET by id, search (name contains, any case) and up-to-price filter (inclusive); POST, PUT and DELETE (which archives the product) are ADMIN only.',
         where: [{ label: 'Shop', to: '/shop', public: true }, { label: 'Products', to: '/products' }, SWAGGER],
       },
       {
@@ -172,7 +172,7 @@ export const sections = [
       },
       {
         feature: 'Flyway migrations',
-        what: '6 numbered SQL files: create tables, add the description column, add auth columns with a unique email index, lower-case emails, create the password reset tokens table, add per-user order numbers.',
+        what: '7 numbered SQL files: create tables, add the description column, add auth columns with a unique email index, lower-case emails, create the password reset tokens table, add per-user order numbers, add the active flag to products (archiving).',
         where: [{ label: 'db/migration', note: 'db/migration' }],
       },
       {
@@ -246,7 +246,7 @@ export const sections = [
       },
       {
         feature: 'Roles and method security',
-        what: 'ADMIN or USER; @EnableMethodSecurity with @PreAuthorize: product create, update and delete and the slow and fast demo endpoints are ADMIN only (the Demo tools screen too), and placing an order is USER only, so an ADMIN gets 403: users place orders, admins manage them.',
+        what: 'ADMIN or USER; @EnableMethodSecurity with @PreAuthorize: product create, update and archive and the slow and fast demo endpoints are ADMIN only (the Demo tools screen too), and placing an order is USER only, so an ADMIN gets 403: users place orders, admins manage them.',
         where: [{ label: 'Products (admin buttons)', to: '/products' }],
       },
       {
